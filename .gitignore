@@ -1,0 +1,13 @@
+/.tools/
+/raw_assets/
+/builds/
+/*.docx
+.godot/
+*.translation
+*.blend
+*.blend1
+.DS_Store
+export_credentials.cfg
+.env
+*.p12
+*.key
