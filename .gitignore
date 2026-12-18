@@ -11,3 +11,10 @@ export_credentials.cfg
 .env
 *.p12
 *.key
+Godot.app/
+.cache/
+cache/
+__pycache__/
+.env.*
+*.pem
+*.pfx
