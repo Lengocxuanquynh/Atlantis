@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/main.gd" id="1"]
 
@@ -6,6 +6,24 @@
 [ext_resource type="Script" path="res://scenes/levels/test_chamber.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/gameplay/water_zone.gd" id="4"]
 [ext_resource type="Script" path="res://ui/debug_hud.gd" id="5"]
+
+[ext_resource type="Script" path="res://scripts/core/underwater_manager.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/core/underwater_audio.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/core/checkpoint_manager.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/gameplay/oxygen_system.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/gameplay/battery_system.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/gameplay/flashlight_controller.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/gameplay/air_pocket.gd" id="12"]
+[ext_resource type="Script" path="res://ui/player_hud.gd" id="13"]
+
+[sub_resource type="BoxShape3D" id="Air"]
+size = Vector3(6, 8, 3)
+
+[sub_resource type="BoxShape3D" id="Dock"]
+size = Vector3(16, 8, 6)
+
+[sub_resource type="BoxShape3D" id="Charge"]
+size = Vector3(3, 3, 3)
 
 [sub_resource type="BoxShape3D" id="Flood"]
 size = Vector3(16, 8, 18)
@@ -45,6 +63,7 @@ script = ExtResource("3")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="LevelRoot"]
 environment = SubResource("Sea")
+script = ExtResource("6")
 
 [node name="Sun" type="DirectionalLight3D" parent="LevelRoot"]
 rotation = Vector3(-0.92, -0.52, 0)
@@ -80,3 +99,46 @@ offset_top = 18.0
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 17
 script = ExtResource("5")
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="Checkpoint" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="Oxygen" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="Battery" type="Node" parent="."]
+script = ExtResource("10")
+
+[node name="Pocket" type="Area3D" parent="LevelRoot"]
+position = Vector3(0, 4, -16.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("12")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LevelRoot/Pocket"]
+shape = SubResource("Air")
+
+[node name="Dock" type="Area3D" parent="LevelRoot"]
+position = Vector3(0, 4, 7)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("12")
+checkpoint_id = &"thalassa"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LevelRoot/Dock"]
+shape = SubResource("Dock")
+
+[node name="Station" type="Area3D" parent="LevelRoot"]
+position = Vector3(-2.5, 1.5, 6)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LevelRoot/Station"]
+shape = SubResource("Charge")
+
+[node name="PlayerHUD" type="Control" parent="HUD"]
+process_mode = 3
+script = ExtResource("13")

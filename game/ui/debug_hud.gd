@@ -6,6 +6,8 @@ var elapsed := 0.0
 
 
 func _ready() -> void:
+	hide()
+	set_process(false)
 	player.state_changed.connect(refresh)
 	refresh(player.mode)
 

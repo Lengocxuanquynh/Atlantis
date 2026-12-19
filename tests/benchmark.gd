@@ -19,7 +19,8 @@ func run() -> void:
 	var leg := -1
 	var changes := 0
 	var previous := player.mode
-	while last - start < 600000000:
+	var seconds := 60 if "--short" in OS.get_cmdline_user_args() else 600
+	while last - start < seconds * 1000000:
 		await process_frame
 		var now := Time.get_ticks_usec()
 		samples.append(now - last)
@@ -44,4 +45,7 @@ func run() -> void:
 	print("frames=%d fps=%.3f p95=%.3f ms p99=%.3f ms transitions=%d" % [
 		n, n * 1e6 / (last - start), samples[ceili(n * 0.95) - 1] / 1000.0,
 		samples[ceili(n * 0.99) - 1] / 1000.0, changes])
-	quit(0 if changes >= 100 else 1)
+	print("mean=%.3f ms" % ((last - start) / (1000.0 * n)))
+	current_scene.get_node("Audio").stop_all()
+	await create_timer(0.2).timeout
+	quit(0 if changes >= seconds / 6.0 else 1)

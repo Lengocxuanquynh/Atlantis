@@ -22,3 +22,10 @@
 - Smoke test đạt ở headless và cửa sổ M1 với sự kiện mô phỏng, gồm WASD, đi chéo, nhảy, sàn và tường, hai chiều qua vùng nước, bơi dọc và theo camera, tăng tốc, lực cản, HUD, tín hiệu và viewport. Cửa sổ có thêm kiểm tra xoay, giới hạn góc dọc, khóa và nhả chuột.
 - Godot 4.5.1 Standard, Compatibility, 1280 × 720, 10 phút sau 2 giây khởi động. Đo 18.001 khung, 118 lần chuyển trạng thái, 30,000 FPS trung bình, p95 33,971 ms và p99 34,470 ms. RSS tối đa 211.353.600 byte (201,6 MiB). Khoảng cách giữa khung gồm thời gian chờ giới hạn FPS. p95 vượt mục tiêu 33,3 ms của TDD 0,671 ms. Chưa xác định nguyên nhân. Đây là phép đo chạy bằng engine trên Mac, chưa đo bản export.
 - Cần chơi thử trực tiếp để đánh giá độ mượt, độ nhạy và góc sát tường. Giữ nguyên workflow, chưa kích hoạt Cloud Build v0.0.2. Hai DOCX khớp SHA-256 ban đầu.
+
+## 2026-12-19 · v0.0.3 · Hang ngập và sinh tồn
+
+- Kiểm thử v0.0.2 trước khi sửa bằng headless và cửa sổ OpenGL đều đạt. Hai DOCX vẫn khớp SHA-256. Giữ workflow và export preset.
+- Thêm sương theo khoảng cách và độ cao, shader vân nước, đá và hành lang, 72 hạt và 18 bọt, âm thanh PCM tự tạo, oxy, pin, đèn, khoang khí và checkpoint trong phiên, sạc, pause và Hành trình. Debug mặc định ẩn.
+- Đã sửa lỗi kiểu preload, dừng luồng âm thanh trước khi kết thúc bài thử và sửa phép đo tọa độ HUD. Smoke CI và smoke --survival có cửa sổ đều đạt. Kiểm tra cạn oxy bằng đặt lượng gần ngưỡng, hồi sinh tại ARCHIVE, trở lại THALASSA, sạc và pin cạn, đèn, tăng tốc, cảnh báo, pause, Journey, đổi fog và âm lượng. Thanh và nhãn tài nguyên nằm trong cửa sổ 960×540, 1024×768, 1280×720. Chưa đánh giá âm thanh bằng tai hoặc chơi thử thủ công.
+- M1 720p Compatibility, 60 giây sau khởi động, 1.799 khung, 12 lần đổi vùng, 29,976 FPS, trung bình 33,360 ms, p95 33,863 ms, p99 34,587 ms, RSS tối đa 236.896.256 byte. So với lần đo 10 phút trước, p95 giảm 0,108 ms, p99 tăng 0,117 ms, RSS tăng 24,4 MiB. p95 còn cao hơn mục tiêu 0,563 ms. Chưa đo dài hạn hoặc bản export. SSD trước 39 GiB, sau kiểm thử 38 GiB theo df.

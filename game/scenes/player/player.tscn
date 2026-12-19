@@ -1,7 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/gameplay/camera_controller.gd" id="2"]
+
+[ext_resource type="Script" path="res://scripts/gameplay/flashlight_controller.gd" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.38
@@ -20,3 +22,11 @@ near = 0.04
 far = 45.0
 current = true
 script = ExtResource("2")
+
+[node name="Lamp" type="SpotLight3D" parent="Camera3D"]
+visible = false
+spot_range = 14.0
+spot_angle = 24.0
+light_energy = 5.0
+light_color = Color(0.82, 0.96, 1, 1)
+script = ExtResource("3")

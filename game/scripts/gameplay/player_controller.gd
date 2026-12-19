@@ -6,16 +6,19 @@ signal state_changed(mode: State.Mode)
 @onready var camera: Camera3D = $Camera3D
 var mode := State.Mode.WALKING
 var sprinting := false
+var can_boost := true
+var air_count := 0
 var water_count := 0
 
 
-func change_water_count(amount: int) -> void:
+func change_water_count(amount: int, air: int = 0) -> void:
+	air_count = maxi(0, air_count + air)
 	water_count = maxi(0, water_count + amount)
-	var next := State.Mode.SWIMMING if water_count > 0 else State.Mode.WALKING
+	var next := State.Mode.SWIMMING if water_count > 0 and air_count == 0 else State.Mode.WALKING
 	if next == mode:
 		return
 	mode = next
-	motion_mode = MOTION_MODE_FLOATING if water_count else MOTION_MODE_GROUNDED
+	motion_mode = MOTION_MODE_FLOATING if mode == State.Mode.SWIMMING else MOTION_MODE_GROUNDED
 	state_changed.emit(mode)
 
 
@@ -24,7 +27,7 @@ func _physics_process(delta: float) -> void:
 	if mode == State.Mode.SWIMMING:
 		var direction := camera.global_basis * Vector3(axes.x, 0, axes.y)
 		direction.y += Input.get_axis("dive", "rise")
-		sprinting = Input.is_action_pressed("sprint") and not direction.is_zero_approx()
+		sprinting = can_boost and Input.is_action_pressed("sprint") and not direction.is_zero_approx()
 		var target := direction.limit_length() * (6.0 if sprinting else 3.0)
 		var drag := 5.0 if direction.is_zero_approx() else 3.5
 		velocity = velocity.lerp(target, 1.0 - exp(-drag * delta))

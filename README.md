@@ -1,6 +1,6 @@
-# Atlantis: Echoes of the Deep · v0.0.2
+# Atlantis: Echoes of the Deep · v0.0.3
 
-Bản thử điều khiển Lena trong khoang Thalassa. GDD 2.0 quy định nội dung và TDD 1.0 quy định kỹ thuật. Hai DOCX gốc nằm ngoài Git.
+Bản thử khám phá hang ngập nước và quản lý oxy, pin. GDD 2.0 quy định nội dung và TDD 1.0 quy định kỹ thuật. Hai DOCX gốc nằm ngoài Git.
 
 ## Chạy trên Mac
 
@@ -14,7 +14,7 @@ Hoặc mở `game/project.godot` trong Godot và nhấn F5. Bản sao Git cần 
 
 ## Thử điều khiển
 
-Đi theo vạch màu cam qua hành lang. Khi capsule chạm vùng nước ở vạch ngọc, HUD đổi từ WALKING sang SWIMMING. Bơi lên qua khối cam, hướng đến hai vòng ngọc rồi quay về phía hành lang. Đây là khoang ngập toàn chiều cao, không có mặt nước ngang. Vòng và tín hiệu là mốc thị giác.
+Trạm sạc có ba vạch vàng nằm bên trái điểm xuất phát. Đi qua hành lang có vạch xanh ngọc, bơi lên qua khối đá ở giữa lối đi rồi đi qua vòng sáng. Vượt vạch vàng sau vòng để tới khoang khí ARCHIVE. Quay lại THALASSA để sạc. Khoang ngập toàn chiều cao, không có mặt nước ngang.
 
 | Thao tác | Chức năng |
 |---|---|
@@ -24,17 +24,29 @@ Hoặc mở `game/project.godot` trong Godot và nhấn F5. Bản sao Git cần 
 | Ctrl | Bơi xuống |
 | Shift | Giữ khi bơi để tăng tốc từ 3 lên 6 m/s |
 | Esc / click trái | Nhả / khóa lại chuột. Mô phỏng vẫn chạy |
+| F | Bật/tắt đèn lặn |
+| E | Sạc đầy pin khi ở cạnh trạm |
+| P | Tạm dừng hoặc tiếp tục |
+| J | Khi tạm dừng, bật/tắt Hành trình |
 | H | Ẩn hoặc hiện HUD kiểm thử |
 | B | Bật hoặc tắt tín hiệu vàng từ v0.0.1 |
 
-Đóng cửa sổ để thoát. Trong editor, mở `game/scenes/player/player.tscn`, chọn Camera3D và chỉnh Sensitivity (độ trên mỗi pixel, mặc định 0,12) hoặc Field Of View (75°) trong Inspector trước khi chạy. Tốc độ đi là 4 m/s. Bản này chưa giới hạn thời gian tăng tốc và chưa có pin hoặc oxy.
+Đóng cửa sổ để thoát. Trong editor, mở `game/scenes/player/player.tscn`, chọn Camera3D và chỉnh Sensitivity (độ trên mỗi pixel, mặc định 0,12) hoặc Field Of View (75°) trong Inspector trước khi chạy. Tốc độ đi là 4 m/s. Tăng tốc phụ thuộc pin.
+
+## Sinh tồn
+
+- Oxy có 180 giây. Khi còn dưới 25% hoặc 10%, HUD cảnh báo kèm âm báo. Vùng khô hồi 30 giây oxy mỗi giây. Hết oxy sẽ mờ màn hình, đưa Lena về khoang gần nhất đã ghé và nạp đầy oxy. Không tải lại scene. Checkpoint chỉ tồn tại trong phiên.
+- Đèn tiêu hao 0,6 điểm pin/giây và tăng tốc tiêu hao thêm 3 điểm/giây. Cạn pin vẫn bơi được. Hành trình ngừng tiêu hao cả hai tài nguyên và cho phép dùng thiết bị kể cả khi pin hết. Tắt chế độ này để tiếp tục với lượng còn lại.
+- Chọn Oxygen, Battery trong Main để chỉnh thông số trong Inspector. Chọn Camera3D/Lamp trong scene Lena để chỉnh Spot Range. HUD chính cập nhật định kỳ 5 Hz và khi tương tác. Debug mặc định ẩn.
 
 ## Cấu trúc
 
 - Main giữ một Lena, LevelRoot và HUD. Player dùng CharacterBody3D với capsule và camera nằm trong capsule. Camera có mặt phẳng gần 4 cm.
 - `game/scripts/gameplay/` tách điều khiển, camera, trạng thái và Area3D. Khi chuyển vùng, Lena giữ vận tốc hiện tại rồi tiến dần tới vận tốc đích.
-- `game/scenes/levels/test_chamber.gd` dựng phòng bằng khối hộp, tái sử dụng vật liệu và một đèn không bóng. `game/ui/debug_hud.gd` cập nhật 5 lần/giây và khi đổi trạng thái.
+- `game/scenes/levels/test_chamber.gd` tái sử dụng đá và vật liệu, dùng một đèn hướng và một đèn lặn không bóng. Shader caustics chỉ chạy trên vật liệu chọn lọc. Âm thanh tổng hợp tại chỗ bằng GDScript. `game/ui/debug_hud.gd` cập nhật 5 lần/giây và khi đổi trạng thái.
 - Đặt dữ liệu và tài nguyên dùng trong game ở `game/data/` và `game/assets/`. Giữ raw_assets, builds và .tools ngoài res:// và Git.
+
+- Các script core điều phối chuyển cảnh, âm thanh và checkpoint. Các script gameplay quản lý oxy, pin, đèn và khoang khí. HUD chính ở game/ui/player_hud.gd.
 
 ## Kiểm thử
 
@@ -43,12 +55,13 @@ engine=.tools/Godot.app/Contents/MacOS/Godot
 "$engine" --headless --path game --import
 "$engine" --headless --path game --script ../tests/smoke.gd --quit-after 60
 "$engine" --path game --script ../tests/smoke.gd --quit-after 60
+"$engine" --path game --script ../tests/smoke.gd --quit-after 450 -- --survival
 /usr/bin/time -l "$engine" --path game --script ../tests/benchmark.gd
 ```
 
 Smoke test cần in `ATLANTIS_SMOKE_OK` và thoát với mã 0. Bản có cửa sổ kiểm tra thêm chế độ chuột và xoay camera bằng sự kiện giả lập. Khi chơi thử trực tiếp, kiểm tra độ nhạy, quán tính, góc nhìn ở sát tường và cảm giác đi qua cửa ngập.
 
-Benchmark dùng cửa sổ đồ họa, nhả chuột, chờ 2 giây rồi lặp tuyến 10 giây trong 10 phút. Để cửa sổ chạy và tránh nhấn phím trong lúc đo. FPS tính từ số khung trên thời gian thực. p95/p99 lấy từ khoảng thời gian giữa hai tín hiệu process_frame, bao gồm thời gian chờ giới hạn FPS. RAM lấy từ maximum resident set size của time -l trên macOS.
+Thêm `-- --short` sau benchmark.gd để đo 60 giây. Benchmark dùng cửa sổ đồ họa, nhả chuột, chờ 2 giây rồi lặp tuyến 10 giây trong 10 phút. Để cửa sổ chạy và tránh nhấn phím trong lúc đo. FPS tính từ số khung trên thời gian thực. p95/p99 lấy từ khoảng thời gian giữa hai tín hiệu process_frame, bao gồm thời gian chờ giới hạn FPS. RAM lấy từ maximum resident set size của time -l trên macOS.
 
 ## Build Windows x64
 
