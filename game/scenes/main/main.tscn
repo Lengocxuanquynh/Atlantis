@@ -1,9 +1,8 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/main.gd" id="1"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
-[ext_resource type="Script" path="res://scenes/levels/test_chamber.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/gameplay/water_zone.gd" id="4"]
 [ext_resource type="Script" path="res://ui/debug_hud.gd" id="5"]
 
@@ -30,25 +29,6 @@ ambient_light_source = 3
 ambient_light_color = Color(0.68, 0.83, 0.96, 1)
 ambient_light_energy = 0.65
 
-[sub_resource type="StandardMaterial3D" id="Teal"]
-shading_mode = 0
-albedo_color = Color(0.11, 0.62, 0.65, 1)
-
-[sub_resource type="TorusMesh" id="Ring"]
-material = SubResource("Teal")
-inner_radius = 1.45
-outer_radius = 1.5
-rings = 48
-ring_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="Gold"]
-shading_mode = 0
-albedo_color = Color(1, 0.81, 0.48, 1)
-
-[sub_resource type="BoxMesh" id="Beacon"]
-material = SubResource("Gold")
-size = Vector3(0.36, 0.36, 0.36)
-
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 
@@ -56,7 +36,6 @@ script = ExtResource("1")
 position = Vector3(0, 0.91, 7)
 
 [node name="LevelRoot" type="Node3D" parent="."]
-script = ExtResource("3")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="LevelRoot"]
 environment = SubResource("Sea")
@@ -73,20 +52,6 @@ script = ExtResource("4")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LevelRoot/Water"]
 shape = SubResource("Flood")
-
-[node name="Gate" type="MeshInstance3D" parent="LevelRoot"]
-position = Vector3(0, 3.4, -14)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("Ring")
-
-[node name="Inner" type="MeshInstance3D" parent="LevelRoot/Gate"]
-scale = Vector3(0.84, 0.84, 0.84)
-mesh = SubResource("Ring")
-
-[node name="Signal" type="MeshInstance3D" parent="LevelRoot"]
-position = Vector3(0, 3.4, -14)
-rotation = Vector3(0, 0, 0.785398)
-mesh = SubResource("Beacon")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

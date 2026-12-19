@@ -18,3 +18,9 @@ __pycache__/
 .env.*
 *.pem
 *.pfx
+
+# Godot runtime saves and test data
+saves/
+*.json.bak
+*.json.tmp
+*.damaged-*

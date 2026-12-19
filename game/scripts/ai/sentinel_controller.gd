@@ -75,7 +75,6 @@ func transition(state: int) -> void:
 
 func _physics_process(dt: float) -> void:
 	clock += dt
-	grace = maxf(0, grace - dt)
 	shell.position.y = 0.065 * sin(clock * 2.0)
 	halo.rotation.y = clock * 0.65
 	if recovering:

@@ -10,6 +10,7 @@ var history: Array[int] = []
 
 
 func _initialize() -> void:
+	Engine.set_meta("atlantis_test", true)
 	run.call_deferred()
 
 
@@ -48,6 +49,19 @@ func run() -> void:
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await scene_changed
 	game = current_scene
+	# Exercise the physical gate in L01 before loading the live patrol actor.
+	ai = load("res://scenes/actors/sentinel.tscn").instantiate()
+	game.area.add_child(ai)
+	ai.position = Vector3(0, 2, -15)
+	for i in 60:
+		await physics_frame
+		ai.velocity = Vector3.BACK * 4
+		ai.move_and_slide()
+	check(ai.position.z < -14.45, "closed gate")
+	ai.free()
+	game.puzzle.solved = true
+	game.gate.feedback(true)
+	check(await game.travel("L02"), "stream patrol hall")
 	ai = game.sentinel
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	ai.fsm.changed.connect(func(state: int) -> void: history.append(state))
@@ -71,12 +85,6 @@ func run() -> void:
 	for i in 25:
 		ai.sense.sample(ai, Vector3.FORWARD, hidden, ai.profile, ai.config, 0.15, true)
 	check(ai.sense.meter < ai.config.confirmed and ai.sense.last_seen == memory, "hearing alone")
-	ai.position = Vector3(0, 2, -15)
-	for i in 60:
-		await physics_frame
-		ai.velocity = Vector3.BACK * 4
-		ai.move_and_slide()
-	check(ai.position.z < -14.45, "closed gate")
 	ai.position = Vector3(-2, 2, -26)
 	for i in 420:
 		await physics_frame
@@ -87,8 +95,6 @@ func run() -> void:
 	ai.position = Vector3(0, 2, -26)
 	ai.sense.meter = 0
 	ai.facing = Vector3.BACK
-	game.puzzle.solved = true
-	game.gate.feedback(true)
 	game.language.record("ray", "port")
 	game.language.record("ray", "starboard")
 	game.language.propose("ray", "ÁNH SÁNG")
@@ -97,6 +103,8 @@ func run() -> void:
 	game.language.propose("seal", "GIỮ")
 	place(Vector3(0, 1, -16.5))
 	await ticks(110)
+	# Wait out entry protection before testing detection.
+	await ticks(210)
 	place(Vector3(0, 2, -21))
 	game.lamp.switch(true)
 	check(await until(S.PATROL, 10), "patrol")
@@ -139,7 +147,7 @@ func run() -> void:
 	await ticks(65)
 	check(game.checkpoint.respawns == 1 and game.player.position.distance_to(game.checkpoint.spawn) < 0.2, "spawn")
 	check(ai.grace > 0 and ai.sense.meter == 0 and game.oxygen.remaining == 180, "protected")
-	check(game.language.score.confirmed.has("ray") and game.language.evidence.ray.size() == 2 and game.language.guesses.seal == "GIỮ" and game.puzzle.solved and game.gate.opened, "knowledge")
+	check(game.language.score.confirmed.has("ray") and game.language.evidence.ray.size() == 2 and game.language.guesses.seal == "GIỮ" and game.puzzle.solved and game.state.level == "L02", "knowledge")
 	place(Vector3(0, 2, -21))
 	await ticks(130)
 	check(game.checkpoint.respawns == 1 and ai.sense.meter == 0, "no repeat")
@@ -157,6 +165,8 @@ func run() -> void:
 	game.get_node("Audio").stop_all()
 	ai.voice.stop()
 	ai.voice.stream = null
+	# Give the audio mixer wall time even under --fixed-fps.
+	OS.delay_msec(300)
 	await ticks(10)
 	if failures.is_empty():
 		print("SENTINEL_OK")

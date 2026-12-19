@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/test_chamber.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/actors/sentinel.tscn" id="2"]
+
+[node name="Area" type="Node3D"]
+script = ExtResource("1")
+outer = true
+
+[node name="Sentinel" parent="." instance=ExtResource("2")]

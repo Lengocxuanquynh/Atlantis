@@ -1,5 +1,6 @@
 extends Node3D
 
+@export var outer := false
 const STEEL := Color("435969")
 const WET := Color("106573")
 const LIGHT := Color("62efe1")
@@ -9,9 +10,20 @@ var boxes: Dictionary[Vector3, BoxMesh] = {}
 
 
 func _ready() -> void:
-	var pool := ShaderMaterial.new()
-	pool.shader = preload("res://scenes/levels/caustics.gdshader")
-	materials[WET] = pool
+	if not materials.has(WET):
+		var pool := ShaderMaterial.new()
+		pool.shader = preload("res://scenes/levels/caustics.gdshader")
+		materials[WET] = pool
+	if outer:
+		patrol_hall()
+		block(Vector3(0, -0.25, -16.5), Vector3(6, 0.5, 3), STEEL)
+		block(Vector3(0, 8.25, -16.5), Vector3(6, 0.5, 3), STEEL)
+		for side: int in [-1, 1]:
+			block(Vector3(side * 3.15, 4, -16.5), Vector3(0.3, 8, 3), STEEL)
+		block(Vector3(0, 4, -14.7), Vector3(6, 8, 0.5), STEEL)
+		signpost("←    THALASSA", Vector3(0, 2, -15.1), 0.006).rotation.y = PI
+		signpost("02    /    ARCHIVE", Vector3(0, 3.8, -18), 0.007)
+		return
 	decorate()
 	# Khoang khô ở z dương, cửa ngập tại z = 0.
 	block(Vector3(0, -0.25, 5), Vector3(16, 0.5, 10), STEEL)
@@ -28,7 +40,7 @@ func _ready() -> void:
 			block(Vector3(side * 1.8, 0.01, z), Vector3(0.08, 0.02, 1.2),
 				LIGHT if z < 0 else AMBER, false)
 	block(Vector3(0, 4, 10.25), Vector3(16, 8, 0.5), STEEL)
-	patrol_hall()
+	block(Vector3(0, 4, -18.35), Vector3(16, 8, 0.5), STEEL)
 	block(Vector3(0, 0.6, -6), Vector3(3, 1.2, 1), WET)
 	block(Vector3(0, 0.02, 0), Vector3(4.8, 0.04, 0.18), LIGHT, false)
 

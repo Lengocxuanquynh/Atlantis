@@ -5,6 +5,7 @@ const Player = preload("res://scripts/gameplay/player_controller.gd")
 
 
 func _initialize() -> void:
+	Engine.set_meta("atlantis_test", true)
 	run.call_deferred()
 
 
@@ -15,12 +16,18 @@ func run() -> void:
 	var player: Player = current_scene.get_node("Lena")
 	await create_timer(2.0).timeout
 	var mixed := "--sentinel" in OS.get_cmdline_user_args()
-	var ai := current_scene.get_node("LevelRoot/Sentinel") as Sentinel
+	var ai: Sentinel
 	if mixed:
 		current_scene.puzzle.solved = true
 		current_scene.gate.feedback(true)
-		player.position = Vector3(0, 1, -16.5)
+		await current_scene.travel("L02")
+		ai = current_scene.sentinel
 		await create_timer(2).timeout
+	var continuous := "--continuous" in OS.get_cmdline_user_args()
+	if continuous:
+		current_scene.toggle_journey()
+	var metrics := preload("metrics.gd").new()
+	var active_frames := 0
 	var samples: Array[int] = []
 	var start := Time.get_ticks_usec()
 	var last := start
@@ -30,9 +37,12 @@ func run() -> void:
 	var previous := player.mode
 	var seconds := 60 if "--short" in OS.get_cmdline_user_args() else 600
 	if mixed:
-		seconds = 120
+		seconds = 600
 	while last - start < seconds * 1000000:
 		await process_frame
+		metrics.sample()
+		if ai and ai.is_physics_processing():
+			active_frames += 1
 		var now := Time.get_ticks_usec()
 		samples.append(now - last)
 		last = now
@@ -70,18 +80,25 @@ func run() -> void:
 		if player.mode != previous:
 			changes += 1
 			previous = player.mode
+	metrics.report()
+	print("active_frames ", active_frames)
 	samples.sort()
 	var n := samples.size()
 	print("frames=%d fps=%.3f p95=%.3f ms p99=%.3f ms transitions=%d" % [
 		n, n * 1e6 / (last - start), samples[ceili(n * 0.95) - 1] / 1000.0,
 		samples[ceili(n * 0.99) - 1] / 1000.0, changes])
 	print("mean=%.3f ms" % ((last - start) / (1000.0 * n)))
-	print("states=%d suspicions=%d chases=%d captures=%d respawns=%d stalls=%d rays=%d" % [
-		ai.fsm.changes, ai.fsm.detections, ai.fsm.chases, ai.fsm.captures,
-		current_scene.checkpoint.respawns, ai.nav.stalls, ai.sense.rays])
-	ai.voice.stop()
-	ai.voice.stream = null
+	if ai:
+		print("states=%d suspicions=%d chases=%d captures=%d respawns=%d stalls=%d rays=%d" % [
+			ai.fsm.changes, ai.fsm.detections, ai.fsm.chases, ai.fsm.captures,
+			current_scene.checkpoint.respawns, ai.nav.stalls, ai.sense.rays])
+		ai.voice.stop()
+		ai.voice.stream = null
+	else:
+		print("L01 AI absent, respawns=", current_scene.checkpoint.respawns)
 	current_scene.get_node("Audio").stop_all()
 	await create_timer(0.2).timeout
 	var passed := ai.fsm.captures > 0 if mixed else changes >= seconds / 6.0
+	if continuous:
+		passed = ai.fsm.chases > 0 and ai.fsm.captures == 0 and active_frames > n * 0.99
 	quit(0 if passed else 1)

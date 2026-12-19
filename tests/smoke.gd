@@ -8,6 +8,7 @@ var failures: Array[String] = []
 
 
 func _initialize() -> void:
+	Engine.set_meta("atlantis_test", true)
 	run.call_deferred()
 
 
@@ -43,7 +44,7 @@ func run() -> void:
 	check(current_scene.language.glyphs.size() == 8 and current_scene.gate.plates.size() == 16, "catalogue loaded")
 	check(current_scene.language.evidence.is_empty() and not current_scene.puzzle.solved, "new session")
 	var camera := player.camera
-	var beacon := current_scene.get_node("LevelRoot/Signal") as MeshInstance3D
+	var beacon := current_scene.get_node("LevelRoot/Area/Signal") as MeshInstance3D
 	var hud := current_scene.get_node("HUD/Debug") as Label
 	check(root.get_camera_3d() == camera and Engine.max_fps == 30, "camera/FPS")
 	check(root.get_visible_rect().size == Vector2(1280, 720), "viewport")
@@ -304,7 +305,7 @@ func language_test() -> void:
 	await ticks(5)
 	check(book.visible and paused and game.oxygen.remaining == air, "reading")
 	tap(KEY_P)
-	check(paused and not game.hud.menu.visible, "journal isolates pause")
+	check(paused and not game.menu.visible, "journal isolates pause")
 	if DisplayServer.get_name() != "headless":
 		check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "journal mouse")
 		for resolution: Vector2i in [Vector2i(960, 540), Vector2i(1024, 768), Vector2i(1280, 720)]:
