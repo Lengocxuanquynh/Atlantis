@@ -7,6 +7,9 @@ var status := Label.new()
 var hint := Label.new()
 var warning := Label.new()
 var notice := Label.new()
+var prompt := Label.new()
+var lens := ColorRect.new()
+var scan := Label.new()
 var menu := Label.new()
 var fade := ColorRect.new()
 var timeout := Timer.new()
@@ -30,6 +33,18 @@ func _ready() -> void:
 		bar.add_theme_stylebox_override("fill", fill)
 	stack.add_child(hint)
 	center(Label.new(), "·", 0.5, 26)
+	add_child(lens)
+	lens.hide()
+	lens.mouse_filter = MOUSE_FILTER_IGNORE
+	lens.set_anchors_preset(PRESET_CENTER)
+	lens.size = Vector2(240, 240)
+	lens.position = (size - lens.size) / 2
+	var overlay := ShaderMaterial.new()
+	overlay.shader = preload("res://ui/scanner.gdshader")
+	lens.material = overlay
+	center(prompt, "", 0.68, 19)
+	center(scan, "", 0.31, 21)
+	scan.modulate = Color("82ffe3")
 	center(warning, "", 0.14, 21)
 	warning.modulate = Color("ffab67")
 	center(notice, "", 0.24, 18)
@@ -63,11 +78,11 @@ func notify(message: String) -> void:
 	timeout.start(2.5)
 
 
-func refresh(air: float, power: float, lit: bool, station: bool, journey: bool, level: int) -> void:
+func refresh(air: float, power: float, lit: bool, journey: bool, level: int) -> void:
 	oxygen.value = air * 100
 	battery.value = power * 100
 	status.text = "O₂  %d%%    PIN  %d%%    ĐÈN  %s" % [ceili(air * 100), ceili(power * 100), "ON" if lit else "OFF"]
-	hint.text = ("E   Sạc pin" if station else "F   Đèn    P   Cài đặt") + ("   •   Hành trình" if journey else "")
+	hint.text = "F  Đèn   Q  Quét   Tab  Nhật ký   P  Tạm dừng" + ("   •   Hành trình" if journey else "")
 	warning.text = ["", "OXY THẤP", "KHẨN CẤP   /   TÌM KHOANG KHÍ"][level]
 
 

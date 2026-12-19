@@ -1,0 +1,127 @@
+{
+  "command": [
+    "threshold",
+    "tide",
+    "ray"
+  ],
+  "clue": "Trước hết tách hai cánh cửa. Sau đó dẫn thứ lấp đầy biển. Cuối cùng gọi thứ xuyên qua lăng kính.",
+  "hints": [
+    "Tìm hai hàng bia đối diện, từ hành lang khô tới sát cổng.",
+    "So cùng một nét ở hai bên. Chú ý cửa van, bể lọc và thấu kính. Xác nhận nghĩa ở Tab.",
+    "Xác nhận rồi chọn theo thứ tự MỞ → NƯỚC → ÁNH SÁNG."
+  ],
+  "glyphs": [
+    {
+      "id": "tide",
+      "meaning": "NƯỚC",
+      "path": "M12 37 Q29 16 50 37 T88 37 M12 60 Q29 39 50 60 T88 60 M50 75 L50 86",
+      "choices": [
+        "SƯƠNG",
+        "NƯỚC",
+        "DÒNG ĐIỆN"
+      ],
+      "contexts": {
+        "port": "Bể lọc • Chất lỏng đi qua lớp cát rồi chảy vào bể uống.",
+        "starboard": "Ống áp suất • Khi vỡ, khoang khô ngập đến trần."
+      }
+    },
+    {
+      "id": "ray",
+      "meaning": "ÁNH SÁNG",
+      "path": "M50 16 L67 46 50 64 33 46 Z M13 40 L23 46 M87 40 L77 46 M37 83 L50 73 63 83",
+      "choices": [
+        "ÁNH SÁNG",
+        "ÂM THANH",
+        "NHIỆT"
+      ],
+      "contexts": {
+        "port": "Thấu kính • Tia đi qua lăng kính tách thành nhiều màu.",
+        "starboard": "Hải đăng • Chớp dẫn đường vẫn nhìn thấy trong im lặng."
+      }
+    },
+    {
+      "id": "threshold",
+      "meaning": "MỞ",
+      "path": "M40 17 L18 31 18 79 38 66 M60 17 L82 31 82 79 62 66 M50 34 L50 54",
+      "choices": [
+        "KHÓA",
+        "ĐÓNG",
+        "MỞ"
+      ],
+      "contexts": {
+        "port": "Cửa van • Sau lệnh này, hai cánh tách xa nhau.",
+        "starboard": "Hộp lưu trữ • Nắp nâng lên để lấy bản ghi."
+      }
+    },
+    {
+      "id": "seal",
+      "meaning": "ĐÓNG",
+      "path": "M16 20 L50 39 84 20 84 78 50 60 16 78 Z M50 39 L50 60",
+      "choices": [
+        "GIỮ",
+        "ĐÓNG",
+        "MỞ"
+      ],
+      "contexts": {
+        "port": "Vách ngăn • Hai nửa trượt khít, chặn dòng tràn.",
+        "starboard": "Hòm đồ • Nắp hạ xuống trước khi gài khóa."
+      }
+    },
+    {
+      "id": "pulse",
+      "meaning": "SỐNG",
+      "path": "M50 85 Q8 60 23 22 Q48 24 50 55 Q52 24 77 22 Q92 60 50 85 Z",
+      "choices": [
+        "SỐNG",
+        "KÝ ỨC",
+        "NGỦ"
+      ],
+      "contexts": {
+        "port": "Vườn ươm • Chỉ cây còn mọc chồi mang dấu này.",
+        "starboard": "Y xá • Dấu biến mất khi mạch ngừng hẳn."
+      }
+    },
+    {
+      "id": "anchor",
+      "meaning": "GIỮ",
+      "path": "M18 22 L18 57 Q50 98 82 57 L82 22 M35 36 L50 50 65 36 M50 50 L50 81",
+      "choices": [
+        "THẢ",
+        "BẢO VỆ",
+        "GIỮ"
+      ],
+      "contexts": {
+        "port": "Tời • Dây đứng yên dưới tải, không nhả thêm.",
+        "starboard": "Kho ký ức • Hồ sơ vẫn ở đây sau yêu cầu xóa."
+      }
+    },
+    {
+      "id": "absence",
+      "meaning": "KHÔNG",
+      "path": "M15 49 L40 22 60 22 M85 51 L60 78 40 78 M45 42 L55 58",
+      "choices": [
+        "DỪNG",
+        "KHÔNG",
+        "CHỜ"
+      ],
+      "contexts": {
+        "port": "Văn phạm • Đặt trước động từ để phủ định.",
+        "starboard": "Kho rỗng • Dấu đi trước câu «còn vật tư» khi đã hết."
+      }
+    },
+    {
+      "id": "release",
+      "meaning": "TỰ DO",
+      "path": "M14 65 L35 82 65 82 86 65 M50 65 L50 31 M50 48 L17 17 M50 48 L83 17",
+      "choices": [
+        "TỰ DO",
+        "TRỐN",
+        "PHỤC TÙNG"
+      ],
+      "contexts": {
+        "port": "Biên bản • Người từng bị giam nay tự chọn nơi đến.",
+        "starboard": "Hiến chương • Mọi người được quyết định ở lại hay rời đi."
+      }
+    }
+  ]
+}

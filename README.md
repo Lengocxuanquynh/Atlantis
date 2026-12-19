@@ -1,6 +1,6 @@
-# Atlantis: Echoes of the Deep · v0.0.3
+# Atlantis: Echoes of the Deep · v0.0.4
 
-Bản thử khám phá hang ngập nước và quản lý oxy, pin. GDD 2.0 quy định nội dung và TDD 1.0 quy định kỹ thuật. Hai DOCX gốc nằm ngoài Git.
+Bản thử giải mã Cổng Triều Tịch trong hang ngập nước. GDD 2.0 quy định nội dung và TDD 1.0 quy định kỹ thuật. Hai DOCX gốc nằm ngoài Git.
 
 ## Chạy trên Mac
 
@@ -14,7 +14,7 @@ Hoặc mở `game/project.godot` trong Godot và nhấn F5. Bản sao Git cần 
 
 ## Thử điều khiển
 
-Trạm sạc có ba vạch vàng nằm bên trái điểm xuất phát. Đi qua hành lang có vạch xanh ngọc, bơi lên qua khối đá ở giữa lối đi rồi đi qua vòng sáng. Vượt vạch vàng sau vòng để tới khoang khí ARCHIVE. Quay lại THALASSA để sạc. Khoang ngập toàn chiều cao, không có mặt nước ngang.
+Trạm sạc có ba vạch vàng nằm bên trái điểm xuất phát. Nhìn sang hai bên hành lang từ trước vạch ngọc. Quét bia, đọc văn khắc trước khối đá giữa lối đi và giải lệnh tại tâm cổng. Vượt vạch vàng sau vòng để tới khoang khí ARCHIVE. Quay lại THALASSA để sạc. Khoang ngập toàn chiều cao, không có mặt nước ngang.
 
 | Thao tác | Chức năng |
 |---|---|
@@ -25,13 +25,23 @@ Trạm sạc có ba vạch vàng nằm bên trái điểm xuất phát. Đi qua 
 | Shift | Giữ khi bơi để tăng tốc từ 3 lên 6 m/s |
 | Esc / click trái | Nhả / khóa lại chuột. Mô phỏng vẫn chạy |
 | F | Bật/tắt đèn lặn |
-| E | Sạc đầy pin khi ở cạnh trạm |
+| Q | Bật/tắt Resonance Scanner |
+| E | Tương tác với vật đang ngắm trong 3,5 m, kể cả trạm sạc |
+| Tab | Mở nhật ký hoặc đóng bảng đang xem. Esc cũng đóng bảng |
 | P | Tạm dừng hoặc tiếp tục |
 | J | Khi tạm dừng, bật/tắt Hành trình |
 | H | Ẩn hoặc hiện HUD kiểm thử |
 | B | Bật hoặc tắt tín hiệu vàng từ v0.0.1 |
 
 Đóng cửa sổ để thoát. Trong editor, mở `game/scenes/player/player.tscn`, chọn Camera3D và chỉnh Sensitivity (độ trên mỗi pixel, mặc định 0,12) hoặc Field Of View (75°) trong Inspector trước khi chạy. Tốc độ đi là 4 m/s. Tăng tốc phụ thuộc pin.
+
+## Cách giải mã
+
+1. Bật Q, giữ tâm ngắm trên một bia trong 1,2 giây. Khi ngắm lệch, tiến trình trở về 0. Chỉ trong lúc thực sự quét bằng chứng mới, máy dùng 2 điểm pin/giây. Pin hết thì trở về trạm ở THALASSA. Hành trình cho phép dùng thiết bị không tốn pin.
+2. Tìm cùng hình ở phía đối diện. Có tám cặp bia dọc hành lang và hang. Nhấn Tab hoặc ngắm bia đã quét rồi nhấn E. Khi mở bảng, mô phỏng dừng và chuột được giải phóng.
+3. Chọn ký hiệu để xem các ngữ cảnh đã thu thập. Dấu hỏi là chưa phát hiện. Gán một nghĩa và sửa tùy ý trước khi xác nhận. Cần hai nguồn độc lập và nghĩa đúng để khóa kiến thức. Mỗi dấu vàng đã xác nhận đóng góp 12,5% cho riêng bộ thử tám dấu.
+4. Đọc văn khắc, tới gần cổng và hướng tâm ngắm vào dòng chữ ở giữa. Nhấn E, chọn ba dấu đã xác nhận theo thứ tự suy luận. Có thể xóa lệnh đang nhập. Lệnh sai được đặt lại để thử tiếp. Nút Gợi ý tăng dần ba cấp theo yêu cầu.
+5. Khi vòng sáng đổi màu và cửa nâng lên, bơi vào ARCHIVE. Hồi sinh giữ kiến thức và kết quả câu đố. Đóng game sẽ kết thúc phiên, chưa có lưu xuống đĩa.
 
 ## Sinh tồn
 
@@ -48,6 +58,8 @@ Trạm sạc có ba vạch vàng nằm bên trái điểm xuất phát. Đi qua 
 
 - Các script core điều phối chuyển cảnh, âm thanh và checkpoint. Các script gameplay quản lý oxy, pin, đèn và khoang khí. HUD chính ở game/ui/player_hud.gd.
 
+- `game/data/glyphs.json` chứa ID, nét SVG, nghĩa, lựa chọn, ngữ cảnh, lệnh và gợi ý. `game/scripts/language/` giữ logic tương tác, quét, kiến thức và cổng. `game/ui/language_journal.gd` dùng chung bảng nhật ký và điều khiển. Dữ liệu được đọc khi tạo phiên. Preset Windows bao gồm `data/*.json`.
+
 ## Kiểm thử
 
 ```sh
@@ -55,7 +67,7 @@ engine=.tools/Godot.app/Contents/MacOS/Godot
 "$engine" --headless --path game --import
 "$engine" --headless --path game --script ../tests/smoke.gd --quit-after 60
 "$engine" --path game --script ../tests/smoke.gd --quit-after 60
-"$engine" --path game --script ../tests/smoke.gd --quit-after 450 -- --survival
+"$engine" --path game --script ../tests/smoke.gd --quit-after 1800 -- --survival --language
 /usr/bin/time -l "$engine" --path game --script ../tests/benchmark.gd
 ```
 

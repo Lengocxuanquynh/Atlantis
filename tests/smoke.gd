@@ -40,6 +40,8 @@ func run() -> void:
 		return
 	await scene_changed
 	player = current_scene.get_node("Lena")
+	check(current_scene.language.glyphs.size() == 8 and current_scene.gate.plates.size() == 16, "catalogue loaded")
+	check(current_scene.language.evidence.is_empty() and not current_scene.puzzle.solved, "new session")
 	var camera := player.camera
 	var beacon := current_scene.get_node("LevelRoot/Signal") as MeshInstance3D
 	var hud := current_scene.get_node("HUD/Debug") as Label
@@ -65,15 +67,16 @@ func run() -> void:
 	check(beacon.visible and not hud.visible, "restore HUD and signal")
 	if DisplayServer.get_name() != "headless":
 		check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "capture")
+		camera.target = Vector2.ZERO
+		player.rotation.y = 0
 		var motion := InputEventMouseMotion.new()
 		motion.screen_relative = Vector2(40, -2000)
 		root.push_input(motion)
+		tap(KEY_ESCAPE)
 		await process_frame
 		await process_frame
 		check(player.rotation.y < 0 and camera.rotation.x > 0 and camera.rotation.x <= deg_to_rad(85), "look")
-		motion.screen_relative = Vector2(-40, 85.0 / 0.12)
-		root.push_input(motion)
-		tap(KEY_ESCAPE)
+		camera.target = Vector2.ZERO
 	await ticks(5)
 	check(player.is_on_floor() and player.mode == Mode.WALKING, "floor")
 	for action: String in ["forward", "back", "left", "right"]:
@@ -137,6 +140,8 @@ func run() -> void:
 	check(not current_scene.lamp.visible and current_scene.oxygen.capacity == 180, "gear")
 	if "--survival" in OS.get_cmdline_user_args():
 		await survival()
+	if "--language" in OS.get_cmdline_user_args():
+		await language_test()
 	current_scene.get_node("Audio").stop_all()
 	await ticks(5)
 	if failures.is_empty():
@@ -201,9 +206,10 @@ func survival() -> void:
 	await ticks(65)
 	check(not game.checkpoint.returning and player.position.distance_to(game.checkpoint.spawn) < 0.1, "respawn")
 	check(air.remaining == 180 and not game.submerged, "refilled")
-	player.position = Vector3(-1.6, 1, 6)
+	player.position = Vector3(-1.2, 1, 6)
+	player.camera.look_at(Vector3(-2.5, 0.7, 6))
 	await ticks(15)
-	check(hud.hint.text.contains("Sạc") and game.checkpoint.id == &"thalassa", "dock")
+	check(hud.prompt.text.contains("Sạc") and game.checkpoint.id == &"thalassa", "dock")
 	tap(KEY_E)
 	check(power.charge == 100 and player.can_boost, "recharge")
 	if DisplayServer.get_name() != "headless":
@@ -216,3 +222,157 @@ func survival() -> void:
 			for item: Control in [hud.status, hud.hint, hud.oxygen, hud.battery]:
 				var bounds := root.get_final_transform() * item.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, item.size)
 				check(rect.encloses(bounds) and bounds.has_area(), str(resolution) + str(bounds))
+
+
+func language_test() -> void:
+	var game := current_scene as Main
+	var lang := game.language
+	var book := game.journal
+	var power := game.battery
+	var gate := game.gate
+	check(current_scene.language.glyphs.size() == 8 and current_scene.gate.plates.size() == 16, "catalogue loaded")
+	check(current_scene.language.evidence.is_empty() and not current_scene.puzzle.solved, "new session")
+	var camera := player.camera
+	camera.set_process(false)
+	player.velocity = Vector3.ZERO
+	player.position = Vector3(0, 2, -3)
+	camera.look_at(Vector3(0, 2, -13))
+	await ticks(5)
+	check(game.ray.current == null, "out of range")
+	tap(KEY_P)
+	tap(KEY_J)
+	tap(KEY_P)
+	tap(KEY_Q)
+	game.scanner.focus(gate.plates[0])
+	game.scanner.step(0.5, lang, power)
+	check(game.scanner.progress > 0 and power.charge == 100, "journey scanner")
+	game.scanner.focus(null)
+	tap(KEY_Q)
+	tap(KEY_P)
+	tap(KEY_J)
+	tap(KEY_P)
+	tap(KEY_E)
+	check(not paused, "no remote interaction")
+	power.charge = 0
+	tap(KEY_Q)
+	check(not game.scanner.active, "empty scanner")
+	power.charge = 100
+	tap(KEY_Q)
+	check(game.scanner.active, "Q")
+	var icons: Array = []
+	for glyph in lang.glyphs.values():
+		check(glyph.icon != null, "glyph texture")
+		if glyph.icon:
+			var pixels: PackedByteArray = glyph.icon.get_image().get_data()
+			check(not icons.has(hash(pixels)), "distinct graphic")
+			icons.append(hash(pixels))
+	check(icons.size() == 8, "catalogue")
+	player.position = Vector3(0, 1, 3)
+	camera.look_at(gate.plates[0].global_position)
+	await ticks(10)
+	check(game.ray.current == gate.plates[0] and game.scanner.progress > 0, "aim")
+	camera.look_at(Vector3(0, 2, 9))
+	await ticks(4)
+	check(game.scanner.progress == 0, "interrupt")
+	camera.look_at(gate.plates[0].global_position)
+	await ticks(80)
+	check(lang.known("tide", "port") and power.charge < 100, "scan")
+	var charge := power.charge
+	await ticks(8)
+	check(not lang.record("tide", "port") and is_equal_approx(power.charge, charge), "duplicate")
+	lang.propose("tide", "NƯỚC")
+	check(not lang.confirm("tide") and lang.score.confirmed.is_empty(), "single source")
+	for index in range(1, gate.plates.size()):
+		var plate := gate.plates[index]
+		player.position = Vector3(0, 1.0, plate.position.z)
+		player.velocity = Vector3.ZERO
+		camera.look_at(plate.global_position)
+		await ticks(4)
+		check(game.ray.current == plate, "ray %s %s" % [plate.id, plate.context])
+		await ticks(76)
+		check(lang.known(plate.id, plate.context), "timed scan " + plate.id)
+	check(lang.evidence.size() == 8 and lang.score.confirmed.is_empty(), "no points from scans")
+	tap(KEY_Q)
+	player.position = Vector3(0, 1.1, -4.5)
+	camera.look_at(Vector3(0, 1.65, -5.95))
+	await ticks(5)
+	tap(KEY_E)
+	check(book.visible and book.page == "record", "record ray")
+	tap(KEY_TAB)
+	tap(KEY_TAB)
+	var air := game.oxygen.remaining
+	await ticks(5)
+	check(book.visible and paused and game.oxygen.remaining == air, "reading")
+	tap(KEY_P)
+	check(paused and not game.hud.menu.visible, "journal isolates pause")
+	if DisplayServer.get_name() != "headless":
+		check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "journal mouse")
+		for resolution: Vector2i in [Vector2i(960, 540), Vector2i(1024, 768), Vector2i(1280, 720)]:
+			root.size = resolution
+			await ticks(6)
+			var rect := Rect2(Vector2.ZERO, Vector2(root.size))
+			for control: Control in [book, book.content, book.content.get_child(-1)]:
+				var bounds := root.get_final_transform() * control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
+				check(rect.encloses(bounds) and bounds.has_area(), "journal bounds " + str(resolution))
+		var tile := book.content.get_child(2).get_child(0).get_child(0) as Button
+		for down: bool in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.position = tile.get_global_rect().get_center()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = down
+			root.push_input(event, true)
+		check(book.selected == "tide", "click glyph")
+	for id: String in lang.glyphs:
+		var glyph := lang.glyphs[id]
+		book.select(id)
+		for word: String in glyph.choices:
+			if word != glyph.meaning:
+				book.guess(word)
+				check(not lang.confirm(id), "reject guess")
+				break
+		book.guess(glyph.meaning)
+		if id != "release":
+			book.confirm()
+			check(lang.score.confirmed.has(id) and not lang.confirm(id), "confirm once " + id)
+	check(lang.score.percentage(8) == 87.5, "comprehension")
+	for i in 3:
+		book.suggest()
+		check(book.hints.level == i + 1, "hint")
+	tap(KEY_TAB)
+	check(not paused, "resume journal")
+	player.position = Vector3(0, 1.9, -11)
+	camera.look_at(Vector3(0, 4.7, -13.4))
+	await ticks(5)
+	check(game.ray.current != null and game.ray.current.kind == "gate", "gate ray")
+	player.velocity = Vector3(0, 0, -5)
+	Input.action_press("forward")
+	camera.look_at(Vector3(0, 2.53, -14))
+	await ticks(55)
+	check(player.position.z > -13.1, "sealed gate blocks passage")
+	Input.action_release("forward")
+	player.position = Vector3(0, 1.9, -11)
+	player.velocity = Vector3.ZERO
+	camera.look_at(gate.panel.global_position)
+	await ticks(5)
+	check(game.ray.current == gate.panel, "panel ray")
+	tap(KEY_E)
+	check(book.visible and paused and book.page == "panel", "context E")
+	for id: String in ["tide", "threshold", "ray"]:
+		book.select(id)
+	check(not game.puzzle.solved and game.puzzle.sequence.is_empty(), "wrong command")
+	for id: String in lang.data.command:
+		book.select(id)
+	check(not paused and game.puzzle.solved and gate.opened, "solved")
+	await ticks(110)
+	check(gate.door.position.y > 12, "door lifted")
+	camera.look_at(Vector3(0, 2.53, -16))
+	Input.action_press("forward")
+	await ticks(95)
+	Input.action_release("forward")
+	check(player.position.z < -14.6 and game.checkpoint.id == &"archive", "gate traversal")
+	player.position = Vector3(0, 2, -10)
+	player.velocity = Vector3.ZERO
+	await ticks(6)
+	game.oxygen.remaining = 0.01
+	await ticks(70)
+	check(game.puzzle.solved and lang.guesses.get("release") == "TỰ DO" and lang.score.confirmed.size() == 7 and lang.evidence.size() == 8 and player.position.z < -15, "persist across respawn")
