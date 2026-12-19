@@ -10,9 +10,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Check project and Windows preset
+        run: |
+          set -euo pipefail
+          test -s game/project.godot
+          test -s game/export_presets.cfg
+          grep -Fx 'name="Windows Desktop"' game/export_presets.cfg
+          grep -Fx 'binary_format/architecture="x86_64"' game/export_presets.cfg
       - name: Prepare Godot Standard 4.5.1
         working-directory: ${{ runner.temp }}
         run: |
@@ -31,7 +38,12 @@ jobs:
           unzip -q "$editor.zip"
           install -m755 "$editor" godot
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-          unzip -j "$templates" templates/windows_release_x86_64.exe -d "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          template_dir="$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          template=windows_release_x86_64.exe
+          mkdir -p "$template_dir"
+          unzip -j "$templates" "templates/$template" -d "$template_dir"
+          ls -lh "$template_dir"
+          test -s "$template_dir/$template"
       - name: Test and export
         run: |
           set -euo pipefail
@@ -41,7 +53,7 @@ jobs:
           godot --headless --path game --export-release "Windows Desktop" "$PWD/builds/Atlantis.exe"
           test -s builds/Atlantis.exe
           test -s builds/Atlantis.pck
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Atlantis-Windows-x64
           path: builds/Atlantis.*
