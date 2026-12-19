@@ -27,8 +27,9 @@ func _physics_process(delta: float) -> void:
 	if mode == State.Mode.SWIMMING:
 		var direction := camera.global_basis * Vector3(axes.x, 0, axes.y)
 		direction.y += Input.get_axis("dive", "rise")
-		sprinting = can_boost and Input.is_action_pressed("sprint") and not direction.is_zero_approx()
-		var target := direction.limit_length() * (6.0 if sprinting else 3.0)
+		var quiet := Input.is_action_pressed("quiet")
+		sprinting = not quiet and can_boost and Input.is_action_pressed("sprint") and not direction.is_zero_approx()
+		var target := direction.limit_length() * (1.3 if quiet else (6.0 if sprinting else 3.0))
 		var drag := 5.0 if direction.is_zero_approx() else 3.5
 		velocity = velocity.lerp(target, 1.0 - exp(-drag * delta))
 	else:

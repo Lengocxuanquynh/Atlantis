@@ -20,6 +20,9 @@ var scanner := preload("../language/resonance_scanner.gd").new()
 var gate := preload("../language/gate_controller.gd").new()
 var journal := preload("../../ui/language_journal.gd").new()
 var ray := Interaction.new()
+const Sentinel = preload("../ai/sentinel_controller.gd")
+var sentinel: Sentinel = preload("../../scenes/actors/sentinel.tscn").instantiate()
+var alert := preload("../../ui/detection_hud.gd").new()
 var submerged := false
 var elapsed := 0.0
 
@@ -27,6 +30,17 @@ var elapsed := 0.0
 func _ready() -> void:
 	$LevelRoot.add_child(gate)
 	gate.build(language)
+	$HUD.add_child(alert)
+	sentinel.player = player
+	sentinel.lamp = lamp
+	sentinel.scanner = scanner
+	sentinel.battery = battery
+	$LevelRoot.add_child(sentinel)
+	for hz: int in [250, 510, 620, 830, 160, 330]:
+		sentinel.tones.append($Audio.sound(hz, 0.32))
+	sentinel.risk.connect(alert.refresh)
+	sentinel.captured.connect(capture)
+	checkpoint.recovery.connect(sentinel.recovery)
 	player.camera.add_child(ray)
 	ray.focused.connect(focus)
 	ray.activated.connect(interact)
@@ -80,6 +94,9 @@ func _physics_process(delta: float) -> void:
 	if checkpoint.returning:
 		scanner.progress = 0
 		return
+	var inside := gate.opened and player.position.z < sentinel.config.entry
+	if inside != sentinel.active:
+		sentinel.activate(inside)
 	scanner.step(delta, language, battery)
 	oxygen.update(delta, submerged, battery.journey)
 	var rate := battery.light_cost if lamp.visible else 0.0
@@ -99,6 +116,8 @@ func refresh() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if checkpoint.returning:
+		return
 	if event.is_action_pressed("toggle_signal"):
 		$LevelRoot/Signal.visible = not $LevelRoot/Signal.visible
 	elif event.is_action_pressed("light") and battery.available():
@@ -154,3 +173,10 @@ func interact(item: Target) -> void:
 			if language.known(item.id, item.context):
 				journal.selected = item.id
 				journal.open("journal")
+
+
+func capture() -> void:
+	if checkpoint.returning or battery.journey:
+		return
+	hud.notify("Sentinel   /   Đưa về khoang khí")
+	checkpoint.recover(player, hud.fade, oxygen)

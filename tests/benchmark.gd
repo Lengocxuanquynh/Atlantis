@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Sentinel = preload("res://scripts/ai/sentinel_controller.gd")
 const Player = preload("res://scripts/gameplay/player_controller.gd")
 
 
@@ -13,21 +14,50 @@ func run() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var player: Player = current_scene.get_node("Lena")
 	await create_timer(2.0).timeout
+	var mixed := "--sentinel" in OS.get_cmdline_user_args()
+	var ai := current_scene.get_node("LevelRoot/Sentinel") as Sentinel
+	if mixed:
+		current_scene.puzzle.solved = true
+		current_scene.gate.feedback(true)
+		player.position = Vector3(0, 1, -16.5)
+		await create_timer(2).timeout
 	var samples: Array[int] = []
 	var start := Time.get_ticks_usec()
 	var last := start
 	var leg := -1
 	var changes := 0
+	var returns := 0
 	var previous := player.mode
 	var seconds := 60 if "--short" in OS.get_cmdline_user_args() else 600
+	if mixed:
+		seconds = 120
 	while last - start < seconds * 1000000:
 		await process_frame
 		var now := Time.get_ticks_usec()
 		samples.append(now - last)
 		last = now
-		var phase := int((now - start) / 1000000.0) % 10
-		if phase != leg:
+		var phase := int((now - start) / 1000000.0) % (20 if mixed else 10)
+		if mixed and phase != leg:
 			leg = phase
+			# Reposition Lena only. AI, capture and recovery run normally.
+			if phase in [0, 12]:
+				player.position = Vector3(-6.4, 2, -31)
+				current_scene.lamp.switch(false)
+				current_scene.scanner.active = false
+			if phase == 4:
+				player.position = Vector3(0, 2, -24)
+				current_scene.lamp.switch(true)
+				current_scene.scanner.toggle(current_scene.battery)
+			if phase == 15:
+				player.position = Vector3(0, 2, -32)
+				current_scene.lamp.switch(true)
+				current_scene.scanner.active = true
+		elif not mixed and phase != leg:
+			leg = phase
+			if phase == 0:
+				returns += 1
+				if returns % 10 == 0 or player.mode == Player.State.Mode.SWIMMING:
+					print("lap ", returns, " position ", player.position, " battery ", current_scene.battery.charge, " oxygen ", current_scene.oxygen.remaining)
 			for action: String in ["forward", "back", "rise", "dive", "sprint"]:
 				Input.action_release(action)
 			Input.action_press("forward" if phase < 5 else "back")
@@ -46,6 +76,12 @@ func run() -> void:
 		n, n * 1e6 / (last - start), samples[ceili(n * 0.95) - 1] / 1000.0,
 		samples[ceili(n * 0.99) - 1] / 1000.0, changes])
 	print("mean=%.3f ms" % ((last - start) / (1000.0 * n)))
+	print("states=%d suspicions=%d chases=%d captures=%d respawns=%d stalls=%d rays=%d" % [
+		ai.fsm.changes, ai.fsm.detections, ai.fsm.chases, ai.fsm.captures,
+		current_scene.checkpoint.respawns, ai.nav.stalls, ai.sense.rays])
+	ai.voice.stop()
+	ai.voice.stream = null
 	current_scene.get_node("Audio").stop_all()
 	await create_timer(0.2).timeout
-	quit(0 if changes >= seconds / 6.0 else 1)
+	var passed := ai.fsm.captures > 0 if mixed else changes >= seconds / 6.0
+	quit(0 if passed else 1)

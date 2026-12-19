@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/sentinel_controller.gd" id="1"]
+[sub_resource type="SphereShape3D" id="Hull"]
+radius = 0.76
+
+[node name="Sentinel" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+
+
+[node name="Hull" type="CollisionShape3D" parent="."]
+shape = SubResource("Hull")
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+volume_db = -8.0

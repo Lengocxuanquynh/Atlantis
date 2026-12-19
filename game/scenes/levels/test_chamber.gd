@@ -28,7 +28,7 @@ func _ready() -> void:
 			block(Vector3(side * 1.8, 0.01, z), Vector3(0.08, 0.02, 1.2),
 				LIGHT if z < 0 else AMBER, false)
 	block(Vector3(0, 4, 10.25), Vector3(16, 8, 0.5), STEEL)
-	block(Vector3(0, 4, -18.25), Vector3(16, 8, 0.5), Color("103c50"))
+	patrol_hall()
 	block(Vector3(0, 0.6, -6), Vector3(3, 1.2, 1), WET)
 	block(Vector3(0, 0.02, 0), Vector3(4.8, 0.04, 0.18), LIGHT, false)
 
@@ -118,7 +118,7 @@ func decorate() -> void:
 	for i in 3:
 		block(Vector3(-2.5, 0.58 + i * 0.26, 6), Vector3(0.74, 0.12, 0.74), AMBER, false)
 	signpost("E   /   SẠC PIN", Vector3(-2.5, 1.65, 6), 0.004)
-	signpost("02    /    KHOANG KHÍ", Vector3(0, 2.1, -17.9), 0.009)
+	signpost("02    /    KHOANG KHÍ", Vector3(0, 4.8, -17.9), 0.009)
 	signpost("01    /    THALASSA", Vector3(0, 4.2, 9.9), 0.008).rotation.y = PI
 	particles(false)
 	particles(true)
@@ -154,3 +154,24 @@ func particles(bubbles: bool) -> void:
 	cloud.position = Vector3(-1.8, 0.1, -5) if bubbles else Vector3(0, 3.3, -7.5)
 	cloud.gravity = Vector3(0.02, 0.38 if bubbles else 0.025, 0)
 	add_child(cloud)
+
+
+func patrol_hall() -> void:
+	var shadow := Color("0b2232")
+	block(Vector3(0, -0.25, -32), Vector3(16, 0.5, 28), WET)
+	block(Vector3(0, 8.25, -32), Vector3(16, 0.5, 28), shadow)
+	block(Vector3(0, 4, -46.25), Vector3(16, 8, 0.5), STEEL)
+	for side: int in [-1, 1]:
+		block(Vector3(8.25 * side, 4, -32), Vector3(0.5, 8, 28), STEEL)
+		block(Vector3(5.5 * side, 4, -18.2), Vector3(5, 8, 0.4), shadow)
+	for z: int in [-29, -36]:
+		for x: float in [-2.0, 3.0]:
+			block(Vector3(x, 2.5, z), Vector3(1.6, 5, 1.6), STEEL)
+			block(Vector3(x, 4.7, z), Vector3(1.64, 0.09, 1.64), AMBER, false)
+	block(Vector3(-4.6, 4, -32), Vector3(0.6, 8, 20), shadow)
+	block(Vector3(-6.4, 0.01, -32), Vector3(3.1, 0.02, 20), shadow, false)
+	for z in range(-44, -19, 3):
+		block(Vector3(-6.4, 0.04, z), Vector3(0.08, 0.03, 1), LIGHT, false)
+		block(Vector3(0.5, 0.04, z), Vector3(0.11, 0.03, 1), AMBER, false)
+	signpost("←   LỐI TỐI     /     C   Bơi chậm", Vector3(-1.6, 2.85, -21.6), 0.005)
+	signpost("03    /    HÀNH LANG CANH GIỮ", Vector3(0.5, 3.2, -45.9), 0.009)
